@@ -1,148 +1,93 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:easy_localization/easy_localization.dart';
 
-class RegistrationPage extends StatefulWidget {
-  const RegistrationPage({super.key});
+import '../blocks/auth/auth_block.dart';
+import '../blocks/auth/auth_event.dart';
+import '../blocks/auth/auth_state.dart';
+import 'main_page.dart';
 
-  @override
-  State<RegistrationPage> createState() => _RegistrationPageState();
-}
-
-class _RegistrationPageState extends State<RegistrationPage> {
-
-  final _formKey = GlobalKey<FormState>();
-
-  final TextEditingController nameController = TextEditingController();
-  final TextEditingController emailController = TextEditingController();
-  final TextEditingController phoneController = TextEditingController();
-  final TextEditingController passwordController = TextEditingController();
-
-  bool isPasswordVisible = false;
+class RegisterPage extends StatelessWidget {
+  const RegisterPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text("Registration"),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Form(
-          key: _formKey,
+    final TextEditingController emailController = TextEditingController();
+    final TextEditingController passwordController = TextEditingController();
+
+    return BlocListener<AuthBloc, AuthState>(
+      listener: (context, state) {
+        if (state is AuthSuccess) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const MainPage()),
+          );
+        }
+
+        if (state is AuthFailure) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(state.error)),
+          );
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text("register".tr()),
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(16),
           child: Column(
             children: [
-
-              /// Name
-              TextFormField(
-                controller: nameController,
-                decoration: const InputDecoration(
-                  labelText: "Name",
-                  border: OutlineInputBorder(),
-                ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return "Please enter your name";
-                  }
-                  return null;
-                },
-              ),
-
-              const SizedBox(height: 16),
-
-              /// Email
-              TextFormField(
+              TextField(
                 controller: emailController,
-                decoration: const InputDecoration(
-                  labelText: "Email",
-                  border: OutlineInputBorder(),
-                ),
-                validator: (value) {
-                  if (value == null || !value.contains('@')) {
-                    return "Enter a valid email";
-                  }
-                  return null;
-                },
-              ),
-
-              const SizedBox(height: 16),
-
-              /// Phone
-              TextFormField(
-                controller: phoneController,
-                decoration: const InputDecoration(
-                  labelText: "Phone",
-                  border: OutlineInputBorder(),
-                ),
-                keyboardType: TextInputType.phone,
-                validator: (value) {
-                  if (value == null || value.length < 10) {
-                    return "Enter a valid phone number";
-                  }
-                  return null;
-                },
-              ),
-
-              const SizedBox(height: 16),
-
-              /// Password
-              TextFormField(
-                controller: passwordController,
-                obscureText: !isPasswordVisible,
                 decoration: InputDecoration(
-                  labelText: "Password",
-                  border: const OutlineInputBorder(),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      isPasswordVisible
-                          ? Icons.visibility
-                          : Icons.visibility_off,
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        isPasswordVisible = !isPasswordVisible;
-                      });
-                    },
-                  ),
+                  labelText: "email".tr(),
                 ),
-                validator: (value) {
-                  if (value == null || value.length < 6) {
-                    return "Password must be at least 6 characters";
-                  }
-                  return null;
-                },
-              ), 
-            
-             Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                ElevatedButton(onPressed: () async {
-                  await context.setLocale(Locale('ru'));
-                }, child: Text('RU')),
-                ElevatedButton(onPressed: () async {
-                  await context.setLocale(Locale('kk'));
-                }, child: Text('KZ')),
-                ElevatedButton(onPressed: () async {
-                  await context.setLocale(Locale('en'));
-                }, child: Text('EN')),
-              ],
-            ),
-
-              /// Register Button
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  child: const Text("Register"),
-                  onPressed: () {
-                    if (_formKey.currentState!.validate()) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text("Registration successful"),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: passwordController,
+                obscureText: true,
+                decoration: InputDecoration(
+                  labelText: "password".tr(),
+                ),
+              ),
+              const SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: () {
+                  context.read<AuthBloc>().add(
+                        RegisterEvent(
+                          email: emailController.text.trim(),
+                          password: passwordController.text.trim(),
                         ),
                       );
-                    }
-                  },
-                ),
+                },
+                child: Text("register".tr()),
               ),
+              const SizedBox(height: 40),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    icon: const Text("🇰🇿", style: TextStyle(fontSize: 24)),
+                    onPressed: () {
+                      context.setLocale(const Locale('kk'));
+                    },
+                  ),
+                  IconButton(
+                    icon: const Text("🇷🇺", style: TextStyle(fontSize: 24)),
+                    onPressed: () {
+                      context.setLocale(const Locale('ru'));
+                    },
+                  ),
+                  IconButton(
+                    icon: const Text("🇬🇧", style: TextStyle(fontSize: 24)),
+                    onPressed: () {
+                      context.setLocale(const Locale('en'));
+                    },
+                  ),
+                ],
+              )
             ],
           ),
         ),
@@ -150,5 +95,3 @@ class _RegistrationPageState extends State<RegistrationPage> {
     );
   }
 }
-
-
